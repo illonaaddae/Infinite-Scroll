@@ -62,11 +62,12 @@ function displayPhotos() {
 async function getPhotos() {
   try {
     const response = await fetch(apiUrl);
+    if (!response.ok) throw new Error(`Photo request failed: ${response.status}`);
     photoArray = await response.json();
     displayPhotos();
-    console.log(data);
   } catch (error) {
-    //Catch Error Here
+    // Retry later (e.g. after a 429 from the proxy) instead of stalling
+    setTimeout(getPhotos, 10000);
   }
 }
 
