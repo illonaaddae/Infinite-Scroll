@@ -6,11 +6,10 @@ let imagesLoaded = 0;
 let totalImages = 0;
 let photoArray = [];
 
-//Unsplash API
+//Unsplash API (via server-side proxy that holds the access key, see proxy/)
+const PROXY_URL = "https://infinite-scroll-unsplash-proxy.illonaaddae.workers.dev";
 let count = 5;
-const apiKey = "n1xWHvY1skqdJK4NoWbvAd8dmhuDcvrNz3eu_ySbkYA";
-let apiUrl = `https://api.unsplash.com/photos/random/?client_id=${apiKey}&count=${count}
-`;
+let apiUrl = `${PROXY_URL}/?count=${count}`;
 
 //Check if all image were loaded
 function imageLoaded() {
@@ -19,8 +18,7 @@ function imageLoaded() {
     ready = true;
     loader.hidden = true;
     count = 30;
-    apiUrl = `https://api.unsplash.com/photos/random/?client_id=${apiKey}&count=${count}
-`;
+    apiUrl = `${PROXY_URL}/?count=${count}`;
   }
 }
 // Helping Function to Set Attributes on DOM Elements
@@ -64,11 +62,12 @@ function displayPhotos() {
 async function getPhotos() {
   try {
     const response = await fetch(apiUrl);
+    if (!response.ok) throw new Error(`Photo request failed: ${response.status}`);
     photoArray = await response.json();
     displayPhotos();
-    console.log(data);
   } catch (error) {
-    //Catch Error Here
+    // Retry later (e.g. after a 429 from the proxy) instead of stalling
+    setTimeout(getPhotos, 10000);
   }
 }
 
