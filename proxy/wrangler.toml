@@ -1,0 +1,15 @@
+name = "infinite-scroll-unsplash-proxy"
+main = "worker.js"
+compatibility_date = "2024-09-23"
+
+[vars]
+ALLOWED_ORIGINS = "https://illonaaddae.github.io,http://127.0.0.1:5502,http://localhost:5502"
+
+# Per-IP limit: 30 requests per 60 seconds.
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 30
+  period = 60
